@@ -1,0 +1,10 @@
+Montre-moi d'abord le panneau d'Équipe de sessions (Threads).
+
+Lance en même temps deux vrais fils de session dans ce projet :
+
+1. Un fil Opus appelé Relecteur. Lis subscription.mjs et README.md. Trouve l'écart le plus important entre le comportement et la promesse documentée. Explique son effet avec un exemple concret. Lecture seule : aucune modification, aucune commande.
+2. Un fil Haiku appelé Vérificateur. Lis README.md et vérifie que ses exemples d'entrée et de sortie correspondent au code. Rapporte l'exemple exact qui pose problème et explique-le en termes simples. Lecture seule : aucune modification, aucune commande.
+
+Si les sessions séparées ne peuvent pas démarrer, dis-moi quel prérequis manque. Ne les remplace pas sans prévenir par des fils intégrés pour cette démo.
+
+Attends que les deux aient terminé et rapporte ici leurs réponses complètes. Montre le modèle réel et l'état de chacun. Présente tout coût comme une estimation en équivalent API, pas comme ma facture.

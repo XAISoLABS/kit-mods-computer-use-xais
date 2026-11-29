@@ -1,0 +1,56 @@
+Je veux un mod Claude Code qui te fasse utiliser le pilotage de l'ordinateur de Codex à la place du tien chaque fois que je te demande de faire quelque chose sur mon Mac, comme utiliser Calculator ou écrire une note. Codex peut cliquer et taper dans mes apps en arrière-plan sans prendre le contrôle de ma souris.
+
+L'application ChatGPT de mon Mac est livrée avec le pilotage de l'ordinateur de Codex, et tu peux t'y connecter comme à n'importe quel autre serveur MCP. Ses réglages se trouvent dans un fichier du dossier Codex (chemin ci-dessous). Cherche la partie appelée "cua_repl" dans le dossier de la version la plus récente.
+
+S'il te plaît :
+
+Avant de conclure que c'est impossible, charge la compétence plugin-authoring installée et inspecte l'API actuelle des mods, les outils disponibles, les options de la CLI et la configuration locale concernée. Distingue un outil absent de ce chat d'une fonction qui peut être construite. Signale précisément les prérequis manquants et les restrictions de compte ; ne les contourne pas et n'invente pas d'API. Commence par faire fonctionner la plus petite connexion possible, puis construis le mod autour.
+
+1. Connecte Claude Code au pilotage de l'ordinateur de Codex. Fais-lui lire les réglages les plus récents à chaque démarrage, pour que les changements habituels de chemin de version n'exigent aucune modification manuelle. Appelle la connexion "codex-cu".
+
+Utilise un lanceur qui lit mcpServers.cua_repl dans la configuration installée la plus récente et démarre sa commande avec ses arguments et l'environnement requis. N'affiche aucun secret de cette configuration. Vérifie que l'environnement d'exécution et les fonctions des mods sont disponibles sur ce Mac ; sinon, explique le prérequis. Trouver la version la plus récente évite un chemin de version figé, mais ne garantit pas la compatibilité avec les futures mises à jour.
+
+Construis un démon local persistant qui agit comme client MCP de ce serveur. Il doit initialiser la connexion, traiter tools/call et les demandes d'autorisation d'app (elicitation/create), conserver la session JavaScript entre les appels et renvoyer clairement les erreurs. Enregistre dans le mod un outil de pont appelable par le modèle, qui envoie les actions à ce démon par un socket local privé. Enregistrer la seule connexion MCP codex-cu ne suffit pas à finir le pont.
+
+2. Fais en sorte qu'il me demande mon accord avant d'utiliser une app pour la première fois. Donne-moi trois choix : seulement pour cette session, toujours, ou non. J'aimerais aussi un interrupteur pour ne plus rien demander du tout.
+
+Le démon ne doit répondre aux demandes d'autorisation d'app que d'après l'autorisation de session de la personne, un choix « Toujours autoriser » enregistré ou un réglage d'autorisation automatique activé explicitement. Respecte les refus et les restrictions de l'organisation ou de l'environnement d'exécution. Démarre avec l'autorisation automatique désactivée. Garde les autorisations séparées pour chaque appelant. Si une demande non autorisée est refusée pendant que le panneau attend la personne, ne réessaie qu'après son accord.
+
+3. Fais-en un mod que je peux activer et désactiver en tapant /codex-cu on ou /codex-cu off. Tant qu'il est actif, utilise Codex à la place de ton propre pilotage, à chaque fois.
+
+Quand il est actif, utilise le hook de composition du prompt du mod pour expliquer le pont et ses étapes de découverte de l'API. Utilise un hook d'appel d'outil pour bloquer les outils de pilotage du bureau de Claude, afin qu'un pont en panne ne puisse pas basculer sans prévenir sur une autre voie. Garde disponibles les API dédiées, les CLI et les outils de navigateur ; aiguille les actions natives du bureau vers le pont. Désactiver le mod rétablit la voie de bureau par défaut.
+
+Le premier appel d'une session Codex nouvelle ou réinitialisée doit être un appel d'entrée documenté, comme cua.getState() ou cua.getApp("Calculator"). Lis la documentation renvoyée avant d'utiliser d'autres méthodes ; ne devine pas l'API.
+
+4. Installe-le pour qu'il soit là chaque fois que j'ouvre Claude Code, sans que j'aie rien à faire.
+
+Utilise la méthode d'installation prise en charge par la documentation actuelle de plugin-authoring. Indique le chemin source réellement installé et la façon dont les mises à jour sont prises en compte. Vérifie qu'une nouvelle session Claude Code charge le plugin, ses commandes et l'outil de pont. Si c'est à moi de lancer une nouvelle session, dis-le au lieu d'affirmer que le contrôle a réussi.
+
+Pour la compatibilité avec le mod Équipe de sessions (Threads), donne à chaque session Claude et à chaque sous-agent sa propre session Codex persistante, identifiée par l'appelant. Sérialise les appels de chaque appelant. Garde les variables et les autorisations séparées. Ne donne une app qu'à un seul appelant à la fois ; dis aux autres qu'elle est occupée. Libère la réservation à la réinitialisation, à la fermeture de la session ou après un délai d'inactivité défini. Ne laisse jamais deux fils se disputer la même app.
+
+5. Teste-le sous mes yeux. Ouvre Calculator, mets-le au premier plan et fais 25 × 4.
+
+Vérifie le résultat en le relisant dans Calculator. Vérifie aussi que l'état survit à deux appels du pont, qu'une app non autorisée déclenche d'abord une demande, qu'un refus est respecté, et que on/off change la voie de bureau. Teste l'isolement des sessions et la réservation des apps avec des tests contrôlés. Si les deux mods sont disponibles, lance un contrôle réel séparé avec deux fils dans deux apps vierges différentes, Calculator et un nouveau document TextEdit non enregistré. N'ouvre ni Notes ni des documents personnels pour ce test. Rapporte les résultats observés séparément des tests que tu n'as pas pu lancer.
+
+Quelques pièges que l'on m'a signalés :
+- Ne donne pas au mod le même nom qu'à la connexion. Appelle-le "codex-computer-use".
+- Ton mod ne peut pas répondre tout seul à la question de Codex « puis-je utiliser cette app ? ». Construis un démon local persistant qui traite ces demandes d'autorisation d'après mes choix.
+- Une connexion ajoutée pendant ce chat peut ne pas fonctionner avant que je lance une nouvelle session.
+- Quand tu ouvres une app, tu vois tout ce qu'elle affiche. Ne répète rien de privé.
+
+Utilise la compétence plugin-authoring installée ; si elle manque, explique ce qu'il faut installer avant de continuer. Explique ce que tu as fait en termes simples quand tu as terminé.
+
+Considère le démon d'arrière-plan comme obligatoire pour cette implémentation, pas comme une commodité facultative. Garde le pont, le traitement des autorisations et l'aiguillage en pièces séparées, pour que chacune puisse être testée. Respecte les vrais refus de permission ; ne les contourne pas par un autre outil.
+
+Emplacements :
+Réglages du pilotage de l'ordinateur de Codex :
+  ~/.codex/plugins/cache/openai-bundled/unified-computer-use/<version la plus récente>/.mcp.json
+Le programme qui le fait tourner (livré avec l'application ChatGPT) :
+  /Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node
+Les apps que j'ai déjà dit à Codex de toujours autoriser :
+  ~/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/Library/Application Support/Software/ComputerUseAppApprovals.json
+Où placer les nouveaux fichiers :
+  ~/.claude/mcp/codex-cu/
+  ~/.claude/mods/codex-cu/
+
+Ce sont des points de départ issus du Mac de développement, pas des chemins garantis sur toutes les machines. Vérifie-les avant de t'en servir. Utilise l'emplacement d'installation pris en charge par la compétence de création actuelle s'il diffère du dossier de développement d'origine. Ne copie ni identifiants ni données personnelles d'apps dans le mod. Termine par les instructions d'installation et de mise à jour, et une courte liste de ce qui a réellement réussi.

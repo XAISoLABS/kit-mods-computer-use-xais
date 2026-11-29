@@ -1,0 +1,80 @@
+Je veux construire un mod Claude Code appelé "threads". Avant d'écrire quoi que ce soit, charge la compétence plugin-authoring (/plugin-authoring) et lis comment fonctionnent les mods, pour le construire correctement.
+
+Voici l'idée. Je veux que ce chat dirige une petite équipe. Quand je dis par exemple « lance un fil Haiku pour lister mes fichiers et un fil Opus pour relire mon README », le mod doit démarrer chaque fil comme une vraie session Claude Code à part entière, sur le modèle demandé. Je veux voir ce que fait chaque fil, lui envoyer un message pendant qu'il travaille et récupérer sa réponse dans ce chat quand il a terminé.
+
+Avant de déclarer une fonction impossible, inspecte l'API de création de mods installée, l'aide actuelle de la CLI et les outils disponibles. Distingue un outil absent de ce chat d'une capacité qui peut être implémentée. Explique précisément les fonctions indisponibles et les restrictions de compte ; ne les contourne pas et n'invente pas d'API. Fais d'abord tourner une vraie session de fil, avant de construire toute l'interface.
+
+Comment les fils doivent fonctionner :
+- Chaque fil est une session Claude Code normale qui tourne discrètement en arrière-plan (utilise tmux pour qu'aucune fenêtre n'apparaisse).
+- Consulte `claude --help` pour trouver les options qui fixent le modèle, nomment la session, l'affichent dans la barre latérale de l'application de bureau Claude, sautent les demandes de permission, règlent le niveau d'effort et ajoutent des instructions. Utilise-les pour que chaque fil démarre sur le bon modèle, s'appelle "Thread | <son titre>", apparaisse dans ma barre latérale et ne s'arrête jamais pour me demander une permission.
+- Donne à chaque fil une courte note qui explique qui l'a lancé, quelle est sa mission, dans quel dossier travailler, et qu'il doit toujours finir par une réponse complète.
+- Avant d'en lancer un, vérifie que je suis connecté, que tmux est installé et que le dossier est approuvé. S'il manque quelque chose, dis-moi exactement comment le régler.
+
+Utilise de vraies sessions CLI de Claude Code avec Remote Control pour les fils automatiques. Dans l'aide actuelle de la CLI, vérifie les options correspondant à --model, --effort, --session-id, au nommage de session, à --remote-control, --permission-mode, --append-system-prompt et --worktree. Les noms d'options et leur disponibilité doivent venir de cette installation. Utilise un serveur tmux privé pour les processus et conserve l'identifiant de chaque session. Vérifie que Remote Control produit un lien d'ouverture de l'application avant d'affirmer que le fil est visible dans la barre latérale du bureau.
+
+Ne te rabats pas sans prévenir sur un sous-agent intégré : il est lié à la conversation principale et n'offre pas tout le comportement d'une session indépendante. Si la voie des vraies sessions est indisponible, explique pourquoi et demande avant de proposer une solution intégrée. Une connexion manquante, un dossier non approuvé ou des autorisations requises sont des problèmes d'installation à résoudre par la procédure prise en charge. Ne contourne pas un refus.
+
+Le suivi :
+- Enregistre la liste de mes fils dans un fichier, pour que n'importe quel chat puisse la voir.
+- Surveille chaque fil : travaille-t-il, a-t-il terminé, m'attend-il, est-il bloqué ?
+- Quand un fil termine, mets sa réponse dans ce chat une seule fois, sous forme de court rapport.
+- Affiche le coût estimé de chaque fil en équivalent API, clairement présenté comme une estimation et non comme ma facture.
+
+Lis les métadonnées et les transcriptions actuelles des sessions pour déterminer l'activité et récupérer la réponse finale. Ne compte pas seulement sur le fait qu'un fil pense à renvoyer un message. Dédoublonne les rapports de fin par session et par tour, pour que chaque réponse soit livrée une seule fois. Distingue l'attente d'une permission, le travail en cours, la fin et la sortie.
+
+Présente le coût comme un coût estimé en équivalent API, calculé d'après l'utilisation enregistrée et une grille de prix datée. Ce n'est pas la facture de l'abonnement de l'utilisateur. Affiche les données indisponibles comme indisponibles au lieu d'inventer un chiffre.
+
+Ce que je veux pouvoir demander simplement :
+lancer un fil, les lister, voir ce que fait l'un d'eux, lui envoyer un message, attendre qu'ils terminent, en fermer un (demande-moi d'abord, sauf si je l'ai clairement dit), lancer un fil qui sait déjà ce dont nous avons parlé dans ce chat, confier mon travail en cours à un fil pour qu'il continue, en renommer un, en épingler un, en masquer un et les marquer comme lus.
+
+Enregistre les outils par l'API des mods pour que la conversation principale puisse les découvrir et les appeler. Utilise la messagerie de session prise en charge pour orienter les fils et signale tout échec de livraison. Préserve les décisions de permission. Construis le contexte des copies de la conversation et des passations à partir d'un résumé de la conversation ou d'une transcription enregistrée que le fil lit d'abord ; dis lequel a servi. Distingue l'épinglage ou l'archivage dans le panneau du mod d'un changement de la barre latérale native de l'application. Ne promets pas de regroupement natif dans la barre latérale pour les sessions Remote Control sans l'avoir vérifié et sans qu'il soit réellement pris en charge. Les outils de bureau natifs ccd_* sont une voie à part, pas une dépendance de cette implémentation à sessions automatiques.
+
+Les travaux par étapes :
+Laisse-moi dire « lance un plan : planifie sur Opus, construis sur Sonnet, teste sur Haiku ». Lance les étapes l'une après l'autre. Chaque étape laisse une note que la suivante lit d'abord. Entre les étapes, soit tu continues tout seul, soit ce chat contrôle le travail et l'approuve ou demande des corrections, soit tu m'attends. Enregistre une fiche de chaque plan pour que je puisse y revenir.
+
+Conserve l'état des phases et les décisions de validation. Ne lance une phase que lorsque la précédente est terminée, a écrit sa note de passation et a passé la validation d'étape choisie. Ferme les sessions des phases terminées après avoir récupéré leur résultat, pour qu'elles n'épuisent pas la limite de fils. Garde un relevé exact des phases échouées ou interrompues ; ne les marque pas comme terminées.
+
+Les copies séparées de mon projet :
+Si je demande un fil « dans son propre worktree », il doit travailler dans sa propre copie de mon projet, sur sa propre branche Git, pour que deux fils ne modifient jamais les mêmes fichiers. Quand il a terminé, supprime la copie si rien n'a changé. S'il a fait des modifications, garde la copie et donne-moi la commande exacte pour les fusionner.
+
+Utilise la voie worktree prise en charge par la CLI quand elle est disponible, et vérifie la branche et le dossier de travail obtenus. Des copies séparées empêchent les modifications simultanées des mêmes fichiers de travail ; elles ne garantissent pas des fusions sans conflit. Avant le nettoyage, vérifie à la fois les modifications non commitées et les commits en avance sur la révision de départ. Préserve ces deux types de travail. Ne propose une commande de fusion que pour les modifications commitées ; explique tout travail non commité qui reste à examiner.
+
+Ce que je vois :
+Un panneau à côté du chat qui liste mes fils, avec une pastille colorée pour l'état, le modèle, le coût et une étiquette « nouveau » quand un rapport n'a pas été lu. Un clic sur un fil affiche ses détails et ce qu'il fait à cet instant. Chaque action doit être un bouton cliquable. Tout cela doit fonctionner dans l'application de bureau Claude, pas seulement dans le terminal. Ajoute aussi une commande /threads pour ouvrir le panneau, et une petite ligne au-dessus de la zone de saisie, comme « 2 fils, 1 en cours ».
+
+Utilise l'API d'interface actuelle des mods pour le vrai panneau de bureau et la ligne d'état. Vérifie-les dans l'application de bureau, pas seulement dans un rendu de terminal. Affiche fidèlement le type de backend, le modèle réel quand il est connu, l'état d'attente et le coût estimé. Si l'API d'interface de bureau est indisponible, signale cette limite au lieu de présenter une page web externe comme le panneau natif demandé.
+
+Quand codex-computer-use est installé, assure-toi que chaque fil le charge et envoie sa propre identité d'appelant au démon de pilotage. Chacun a besoin de sa propre session Codex persistante, de ses autorisations séparées et de ses réservations d'app. Montre quelle app un fil utilise, signale les attentes d'autorisation et libère sa session Codex à sa fermeture. Si le mod Pilotage de l'ordinateur (Computer Use) manque ou est plus ancien que ce qu'exige cette intégration, signale cette dépendance ; le reste d'Équipe de sessions (Threads) doit continuer à fonctionner.
+
+Ne fais surtout pas ceci :
+- récupérer ma connexion dans le trousseau
+- modifier les fichiers de l'application Claude
+- taper dans la fenêtre de l'application Claude
+
+Ne change pas les restrictions de fonctions du compte, ne change pas de backend d'exécution sans prévenir et n'emprunte pas une autre voie pour contourner un refus de permission. Garde les secrets et le contenu privé des transcriptions hors des jeux de test partagés et des fichiers d'exemple.
+
+Construis une pièce à la fois et teste chacune avant de passer à la suivante :
+1. Lance un fil et montre-le dans le panneau.
+2. Envoie-lui un message et récupère sa réponse.
+3. Les plans par étapes.
+4. Tout le reste.
+Écris des tests qui ne lancent pas de vraies sessions, vérifie que le mod est valide après chaque changement, puis fais un vrai test avec deux fils Haiku dans un dossier d'essai. Termine par un README d'une page en termes simples.
+
+Pour le contrôle en sessions réelles, vérifie le modèle demandé de chaque fil, son identité de session séparée, le lien d'ouverture de l'application de bureau, un message d'orientation livré et exactement un rapport final rendu à la conversation principale. Vérifie aussi un petit plan avec validation d'étape et la préservation d'un worktree. Si l'intégration du pilotage est installée, vérifie séparément deux fils dans deux apps vierges différentes et le rejet d'une prise de contrôle concurrente d'une même app. N'affirme pas que ces contrôles ont réussi sans les avoir observés. Termine par le chemin d'installation réel, les étapes d'installation et les limites restantes.
+
+Place les fichiers ici (dans le dossier de mods indiqué par la compétence plugin-authoring) :
+threads/.claude-plugin/plugin.json        le nom, la version et les réglages du mod
+threads/hooks/hooks.json                  désigne le fichier principal
+threads/hooks/threads.mjs                 le fichier principal : boutons, panneau, commandes, suivi des fils, plans
+threads/hooks/core.mjs                    de petites fonctions utilitaires faciles à tester
+threads/types/index.d.ts                  la forme des données enregistrées
+threads/tests/threads.test.ts             les tests
+threads/README.md                         comment l'installer et l'utiliser
+
+Pendant qu'il tourne, il enregistre :
+~/.claude/threads/registry.json           la liste des fils
+~/.claude/threads/events.jsonl            un journal de tout ce qu'il a fait
+~/.claude/threads/plans/                  une fiche de chaque plan
+<ton projet>/handoff/                     les notes que les étapes du plan se laissent
+
+Vérifie ces chemins dans la compétence de création actuelle. Versionne le format enregistré du registre et des plans pour que les nouvelles sessions puissent les lire sans risque. Documente la procédure d'installation et de mise à jour prise en charge, et teste qu'une nouvelle session peut charger le mod.

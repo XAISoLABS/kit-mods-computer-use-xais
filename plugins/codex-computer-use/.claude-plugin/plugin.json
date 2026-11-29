@@ -1,0 +1,9 @@
+{
+  "name": "codex-computer-use",
+  "version": "0.6.0",
+  "description": "Aiguille le pilotage de l’ordinateur de Claude vers le moteur de Codex, avec une session Codex par session Claude pour que les fils pilotent des apps en parallèle. /codex-cu on|off pour l’activer ou le désactiver.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "XAIS (Xavier Delzenne)"
+  }
+}

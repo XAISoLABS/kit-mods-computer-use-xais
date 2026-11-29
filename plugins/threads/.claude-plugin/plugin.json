@@ -1,0 +1,30 @@
+{
+  "name": "threads",
+  "version": "0.6.0",
+  "description": "Une conversation principale crée de vraies sessions Claude Code sur les modèles choisis, les suit en direct et les oriente.",
+  "author": {
+    "name": "XAIS (Xavier Delzenne)"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "defaultPermissionMode": {
+      "type": "string",
+      "title": "Mode de permission par défaut",
+      "description": "Mode de permission des nouveaux fils de session et des phases de plan, sauf s’ils définissent le leur. /threads mode le remplace pour cette installation.",
+      "default": "bypassPermissions",
+      "options": [
+        "bypassPermissions",
+        "default",
+        "acceptEdits",
+        "plan",
+        "auto"
+      ]
+    },
+    "idleCloseMinutes": {
+      "type": "number",
+      "title": "Fermer les fils inactifs après (minutes)",
+      "description": "Les fils de session terminés de cette conversation qui restent inactifs aussi longtemps sont fermés (la transcription est conservée). Les fils au travail, en attente ou épinglés ne sont jamais fermés. 0 désactive cette fermeture.",
+      "default": 120
+    }
+  }
+}

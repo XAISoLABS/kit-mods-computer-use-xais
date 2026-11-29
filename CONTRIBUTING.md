@@ -1,0 +1,3 @@
+# Contribuer
+
+Ouvrez une issue avec votre version de Claude Code, votre système, le nom du plugin et une reproduction minimale. Retirez les chemins personnels, les transcriptions, le contenu de vos apps, les réglages d'autorisation et les identifiants. Ne joignez pas d'exports de session complets. Pour une modification du code, ajoutez un test ciblé et gardez le moyen de désactivation en état de marche. Lancez `claude plugin test plugins/threads`, `claude plugin test plugins/codex-computer-use`, `python3 -m unittest discover -s tests` et `node --test tests/bridge.test.mjs`. N'ajoutez ni mesure d'audience, ni appel de modèle caché, ni service réseau. Expliquez toute permission supplémentaire et toute donnée enregistrée.

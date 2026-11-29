@@ -1,0 +1,1 @@
+Envoie cette correction à Relecteur pendant qu'il travaille encore : concentre-toi sur l'écart qui change le total payé par le client. Donne une entrée concrète, avec le résultat attendu et le résultat réel. Confirme que tu as bien reçu cette instruction.

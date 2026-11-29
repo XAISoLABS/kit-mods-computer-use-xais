@@ -1,0 +1,5 @@
+Lance un plan appelé Correction de l'abonnement dans ce projet d'essai. Laisse-moi examiner chaque étape avant de lancer la suivante :
+1. Opus : inspecte le code et le README, puis écris un court plan de correction et des critères d'acceptation dans une note de passation.
+2. Sonnet : lis la note, implémente la correction approuvée et ajoute un petit test du comportement corrigé. Laisse une note qui explique ce qui a changé.
+3. Haiku : lis la note de passation et lance les tests. Rapporte ce qui a réellement réussi ou échoué.
+Montre le plan dans le panneau et rapporte ici le résultat final. N'installe aucune dépendance et ne modifie aucun fichier hors de ce projet.

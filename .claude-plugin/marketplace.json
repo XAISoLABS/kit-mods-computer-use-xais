@@ -1,0 +1,21 @@
+{
+  "name": "xais-mods-computer-use",
+  "owner": {
+    "name": "XAIS (Xavier Delzenne)"
+  },
+  "plugins": [
+    {
+      "name": "threads",
+      "source": "./plugins/threads",
+      "description": "Depuis une conversation principale, créez de vraies sessions Claude Code, les fils de session, sur le modèle de votre choix, puis suivez-les et orientez-les. /threads pour les commandes."
+    },
+    {
+      "name": "codex-computer-use",
+      "source": "./plugins/codex-computer-use",
+      "description": "Aiguille le pilotage de l’ordinateur de Claude vers le moteur de Codex, avec une session Codex par session Claude pour que les fils pilotent des apps en parallèle. /codex-cu on|off pour l’activer ou le désactiver."
+    }
+  ],
+  "metadata": {
+    "description": "Pilotage de l’ordinateur et Équipe de sessions : deux mods pour Claude Code, avec leurs prompts de création et leurs guides d'installation."
+  }
+}

@@ -1,0 +1,13 @@
+Utilise le pilotage de l'ordinateur de Codex pour toute cette démo. Mets chaque app au premier plan pendant que tu l'utilises, pour que je puisse suivre.
+
+1. Ouvre Calculator et calcule 149 × 12. Lis le résultat dans Calculator.
+2. Ouvre un nouveau document TextEdit et écris :
+
+Mon abonnement coûte
+149 $ par mois
+[le résultat de Calculator] $ par an
+
+3. Mets le titre en gras et le texte du document assez gros pour être lisible à l'écran. Utilise les menus et les raccourcis clavier de l'app.
+4. Laisse le document terminé visible.
+
+Utilise les vraies apps par le pilotage de l'ordinateur de Codex. N'utilise ni Terminal, ni scripts, ni outils d'écriture de fichiers pour produire le résultat.
